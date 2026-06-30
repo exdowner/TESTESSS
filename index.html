@@ -3,63 +3,97 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Painel de Teste - Webhook Discord</title>
+    <title>Painel Avançado - Webhook Discord</title>
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #2f3136;
-            color: #ffffff;
+            background-color: #202225;
+            color: #dcddde;
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
+            min-height: 100vh;
             margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
         }
         .container {
             background-color: #36393f;
             padding: 30px;
             border-radius: 8px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
             width: 100%;
-            max-width: 500px;
+            max-width: 600px;
         }
         h2 {
             margin-top: 0;
             color: #5865F2;
             text-align: center;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+        .section {
+            border-top: 1px solid #4f545c;
+            padding-top: 15px;
+            margin-top: 15px;
+        }
+        .section-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            color: #b9bbbe;
+            margin-bottom: 10px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+        .row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 12px;
+        }
+        .field {
+            flex: 1;
         }
         label {
             display: block;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
+            font-size: 12px;
             font-weight: bold;
             color: #b9bbbe;
+            text-transform: uppercase;
         }
-        textarea {
+        input[type="text"], input[type="color"], textarea {
             width: 100%;
-            height: 120px;
             padding: 10px;
             border-radius: 4px;
             border: 1px solid #202225;
             background-color: #40444b;
             color: #dcddde;
-            resize: none;
             box-sizing: border-box;
-            font-size: 16px;
+            font-size: 14px;
         }
-        textarea:focus {
+        input[type="color"] {
+            height: 40px;
+            padding: 2px;
+            cursor: pointer;
+        }
+        textarea {
+            height: 80px;
+            resize: none;
+        }
+        input:focus, textarea:focus {
             outline: none;
             border-color: #5865F2;
         }
         button {
             width: 100%;
-            padding: 12px;
+            padding: 14px;
             background-color: #5865F2;
             color: white;
             border: none;
             border-radius: 4px;
             font-size: 16px;
             cursor: pointer;
-            margin-top: 15px;
+            margin-top: 20px;
             font-weight: bold;
             transition: background-color 0.2s;
         }
@@ -70,6 +104,7 @@
             margin-top: 15px;
             text-align: center;
             font-weight: bold;
+            font-size: 14px;
         }
         .success { color: #3ba55d; }
         .error { color: #ed4245; }
@@ -78,12 +113,51 @@
 <body>
 
 <div class="container">
-    <h2>Enviar Webhook Discord</h2>
+    <h2>Webhook Master Control</h2>
     
-    <label for="message">Mensagem:</label>
-    <textarea id="message" placeholder="Digite sua mensagem aqui..."></textarea>
+    <div class="section-title">Customizar Aparência</div>
+    <div class="row">
+        <div class="field">
+            <label for="username">Nome do Bot (Opcional)</label>
+            <input type="text" id="username" placeholder="Ex: Robo da NASA">
+        </div>
+        <div class="field">
+            <label for="avatar">URL da Foto (Opcional)</label>
+            <input type="text" id="avatar" placeholder="https://link-da-imagem.com/foto.png">
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Mensagem Simples</div>
+        <label for="message">Texto Principal</label>
+        <textarea id="message" placeholder="Digite algo para enviar no chat comum..."></textarea>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Criar Mensagem em Bloco (Embed)</div>
+        <div class="row">
+            <div class="field" style="flex: 3;">
+                <label for="embed_title">Título do Bloco</label>
+                <input type="text" id="embed_title" placeholder="Ex: 🚨 Alerta de Sistema">
+            </div>
+            <div class="field" style="flex: 1;">
+                <label for="embed_color">Cor da Borda</label>
+                <input type="color" id="embed_color" value="#5865F2">
+            </div>
+        </div>
+        
+        <div style="margin-bottom: 12px;">
+            <label for="embed_desc">Descrição do Bloco</label>
+            <textarea id="embed_desc" placeholder="Texto detalhado que fica dentro da caixa estilizada..."></textarea>
+        </div>
+
+        <div>
+            <label for="embed_image">URL da Imagem do Bloco</label>
+            <input type="text" id="embed_image" placeholder="https://link-da-imagem.com/banner.gif">
+        </div>
+    </div>
     
-    <button onclick="enviarWebhook()">Enviar Mensagem</button>
+    <button onclick="enviarWebhook()">Disparar Webhook</button>
     
     <div id="status" class="status"></div>
 </div>
@@ -91,45 +165,72 @@
 <script>
     function enviarWebhook() {
         const url = "https://discord.com/api/webhooks/1521407376979263509/vXcpGcOL_dc66hVZqP9ms_ef8HauiFCRch2W4Bv3aZL19vqbXKrmPnBqOMNEi_Nv-PAa";
-        const messageInput = document.getElementById("message");
+        
+        // Elementos
+        const username = document.getElementById("username").value.trim();
+        const avatar = document.getElementById("avatar").value.trim();
+        const message = document.getElementById("message").value.trim();
+        
+        const embedTitle = document.getElementById("embed_title").value.trim();
+        const embedColor = document.getElementById("embed_color").value;
+        const embedDesc = document.getElementById("embed_desc").value.trim();
+        const embedImage = document.getElementById("embed_image").value.trim();
+        
         const statusDiv = document.getElementById("status");
+
+        // Objeto base do payload do Discord
+        let payload = {};
+
+        // Customizações do Perfil
+        if (username !== "") payload.username = username;
+        if (avatar !== "") payload.avatar_url = avatar;
         
-        const mensagem = messageInput.value.trim();
-        
-        if (mensagem === "") {
+        // Texto comum
+        if (message !== "") payload.content = message;
+
+        // Montando o Embed se algum campo dele for preenchido
+        if (embedTitle !== "" || embedDesc !== "" || embedImage !== "") {
+            payload.embeds = [{
+                title: embedTitle !== "" ? embedTitle : null,
+                description: embedDesc !== "" ? embedDesc : null,
+                // Converte a cor hexadecimal (#ffffff) para o formato inteiro que o Discord exige
+                color: parseInt(embedColor.replace("#", ""), 16),
+                image: embedImage !== "" ? { url: embedImage } : null
+            }];
+        }
+
+        // Validação básica: precisa enviar pelo menos um texto ou um embed
+        if (!payload.content && !payload.embeds) {
             statusDiv.className = "status error";
-            statusDiv.innerText = "Por favor, digite uma mensagem.";
+            statusDiv.innerText = "Preencha pelo menos o 'Texto Principal' ou os campos do 'Embed'!";
             return;
         }
 
         statusDiv.className = "status";
-        statusDiv.innerText = "Enviando...";
-
-        // Estrutura padrão que o Discord espera receber via POST
-        const dados = {
-            content: mensagem
-        };
+        statusDiv.innerText = "Enviando dados...";
 
         fetch(url, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify(dados)
+            body: JSON.stringify(payload)
         })
         .then(response => {
-            if (response.ok) {
+            if (response.ok || response.status === 204) {
                 statusDiv.className = "status success";
-                statusDiv.innerText = "Mensagem enviada com sucesso!";
-                messageInput.value = ""; // Limpa o campo
+                statusDiv.innerText = "Webhook disparado com sucesso!";
+                // Limpa apenas os campos de texto principais para novos testes
+                document.getElementById("message").value = "";
+                document.getElementById("embed_desc").value = "";
             } else {
                 statusDiv.className = "status error";
-                statusDiv.innerText = "Erro ao enviar: " + response.statusText;
+                statusDiv.innerText = "Erro: " + response.status + " " + response.statusText;
             }
         })
         .catch(error => {
             statusDiv.className = "status error";
-            statusDiv.innerText = "Erro de rede: " + error.message;
+            statusDiv.innerText = "Erro de conexão: " + error.message;
         });
     }
 </script>
