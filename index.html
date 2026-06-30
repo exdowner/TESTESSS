@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Teste - Webhook Discord</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #2f3136;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: #36393f;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 500px;
+        }
+        h2 {
+            margin-top: 0;
+            color: #5865F2;
+            text-align: center;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #b9bbbe;
+        }
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid #202225;
+            background-color: #40444b;
+            color: #dcddde;
+            resize: none;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: #5865F2;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #5865F2;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-weight: bold;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #4752c4;
+        }
+        .status {
+            margin-top: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+        .success { color: #3ba55d; }
+        .error { color: #ed4245; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Enviar Webhook Discord</h2>
+    
+    <label for="message">Mensagem:</label>
+    <textarea id="message" placeholder="Digite sua mensagem aqui..."></textarea>
+    
+    <button onclick="enviarWebhook()">Enviar Mensagem</button>
+    
+    <div id="status" class="status"></div>
+</div>
+
+<script>
+    function enviarWebhook() {
+        const url = "https://discord.com/api/webhooks/1521407376979263509/vXcpGcOL_dc66hVZqP9ms_ef8HauiFCRch2W4Bv3aZL19vqbXKrmPnBqOMNEi_Nv-PAa";
+        const messageInput = document.getElementById("message");
+        const statusDiv = document.getElementById("status");
+        
+        const mensagem = messageInput.value.trim();
+        
+        if (mensagem === "") {
+            statusDiv.className = "status error";
+            statusDiv.innerText = "Por favor, digite uma mensagem.";
+            return;
+        }
+
+        statusDiv.className = "status";
+        statusDiv.innerText = "Enviando...";
+
+        // Estrutura padrão que o Discord espera receber via POST
+        const dados = {
+            content: mensagem
+        };
+
+        fetch(url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(dados)
+        })
+        .then(response => {
+            if (response.ok) {
+                statusDiv.className = "status success";
+                statusDiv.innerText = "Mensagem enviada com sucesso!";
+                messageInput.value = ""; // Limpa o campo
+            } else {
+                statusDiv.className = "status error";
+                statusDiv.innerText = "Erro ao enviar: " + response.statusText;
+            }
+        })
+        .catch(error => {
+            statusDiv.className = "status error";
+            statusDiv.innerText = "Erro de rede: " + error.message;
+        });
+    }
+</script>
+
+</body>
+</html>
